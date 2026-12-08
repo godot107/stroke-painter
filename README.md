@@ -242,6 +242,33 @@ batch of strokes starts fresh. It doesn't start from an *empty* or purely random
 So it's "informed starting guesses, then optimisation", not "learned from other paintings". That's also why it can
 only copy a picture it is shown, not invent one.
 
+**Why PyTorch, if there's no deep learning?** Not deep learning, but the same principles. PyTorch is used for
+three things deep learning also needs:
+
+1. **Automatic derivatives (autograd).** "Nudge every number toward a better score" needs to know which way, and how
+   far, to move each of 64 strokes × 11 numbers, through curves, tapering, soft edges, layering and blur. Working
+   that out by hand would be pages of calculus. PyTorch records the drawing and `loss.backward()` computes every
+   derivative. A neural network is a big pile of numbers nudged by gradient descent; here the pile is stroke numbers
+   instead of network weights.
+2. **The GPU.** Each round compares ~176,000 pixels against 64 strokes of 8 pieces, 60 times over. PyTorch runs that
+   in parallel on the graphics card: minutes instead of hours on a CPU with NumPy.
+3. **The optimiser.** `torch.optim.Adam` adapts each number's step size, and lets position learn at a different rate
+   from colour and opacity.
+
+So PyTorch here is "NumPy that runs on the GPU and works out its own derivatives". JAX would do the same job.
+
+**Why does that matter for art?** Painting is a non-linear problem: a stroke's edge is an S-curve, and each layer
+multiplies with the paint below it, so "move this stroke a bit" has no simple formula. It's also *non-convex*: the
+score has many valleys, and a stroke can settle into "decent but wrong" (half the eye painted in cheek colour).
+Deep learning has the same problem, and this project uses the same two fixes:
+
+- **good starting guesses**: colour from the original, lying along edges (like careful weight initialisation);
+- **coarse to fine**: blurred targets and big brushes first, so the early phases find the right valley before the
+  detail work (like curriculum learning, where a model learns easy examples before hard ones).
+
+A rule-based painter (Hertzmann, 1998) avoids derivatives entirely: it places strokes by rule and keeps the ones that
+help. It's simpler, but it can't fine-tune each stroke's bend, width and opacity the way gradients can.
+
 **What exactly is the score?** The average absolute difference between the canvas and the original, per pixel and
 colour channel, on a 0-1 scale (called L1). In the first two phases both images are blurred first. There's also a
 small penalty that stops strokes from stretching longer than about six brush widths.
