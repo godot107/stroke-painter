@@ -1,0 +1,30 @@
+width: 1200
+rows:
+  - - {id: you, icon: user, title: "You", sub: "one request in chat"}
+    - {id: cc, icon: assistant, title: "Claude Code", sub: "writes + runs the code, checks frames"}
+    - {id: tgt, icon: image, title: "Target picture", sub: "public-domain scan"}
+  - - {id: paint, icon: gpu, title: "Painter (GPU)", sub: "paint.py · PyTorch · 5060 Ti"}
+    - {id: critic, icon: review, title: "Critic", sub: "compare canvas vs original"}
+  - - {id: script, icon: doc, title: "strokes.json", sub: "4,432 strokes, in order"}
+  - - {id: film, icon: python, title: "film.py", sub: "renders a clean time-lapse"}
+    - {id: mcp, icon: connector, title: "GIMP MCP plugin", sub: "Claude sends the replay code"}
+    - {id: gimp, icon: editor, title: "GIMP 3.2", sub: "paints each stroke, 1 layer / phase"}
+  - - {id: mp4, icon: "badge:MP4", title: "timelapse.mp4", sub: "1080x1920, 42 s"}
+    - {id: obs, icon: "badge:OBS", title: "OBS Studio", sub: "records the GIMP window"}
+    - {id: ff, icon: "badge:ffmpeg", title: "ffmpeg edit", sub: "speed ramp + vertical crop"}
+edges:
+  - [you, cc]
+  - [cc, paint, "runs"]
+  - [tgt, critic]
+  - [paint, critic, "canvas"]
+  - {from: critic, to: paint, dashed: true, label: "error"}
+  - [paint, script]
+  - [script, film]
+  - [script, mcp]
+  - [mcp, gimp]
+  - [film, mp4]
+  - [gimp, obs]
+  - [obs, ff]
+groups:
+  - {rows: [1, 2], label: "on the GPU, offline"}
+  - {rows: [3, 4], label: "two ways to film it"}

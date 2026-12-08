@@ -1,0 +1,15 @@
+width: 1200
+rows:
+  - - {id: err, icon: review, title: "1. Where is it most wrong?", sub: "error map: canvas vs original"}
+    - {id: place, icon: image, title: "2. Place 64 strokes there", sub: "colour from the original, along edges"}
+  - - {id: draw, icon: gpu, title: "3. Draw them", sub: "soft, tapered, see-through"}
+    - {id: score, icon: review, title: "4. Score", sub: "average pixel difference"}
+  - - {id: nudge, icon: python, title: "5. Nudge every number", sub: "position, bend, width, colour, opacity"}
+    - {id: commit, icon: doc, title: "6. Keep them", sub: "save to strokes.json, back to step 1"}
+edges:
+  - [err, place]
+  - [place, draw]
+  - [draw, score]
+  - [score, nudge]
+  - {from: nudge, to: draw, dashed: true, label: "repeat 60x"}
+  - [nudge, commit]
